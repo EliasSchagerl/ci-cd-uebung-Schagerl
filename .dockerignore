@@ -1,0 +1,25 @@
+# Build output (built inside the container)
+target/
+
+# VCS / CI
+.git/
+.gitignore
+.github/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Docs (not needed for the build)
+*.md
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+
+# Local image exports
+*.tar
+*.zip
