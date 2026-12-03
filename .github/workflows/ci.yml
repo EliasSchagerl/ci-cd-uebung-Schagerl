@@ -4,26 +4,25 @@ on:
     branches:
       - main
     paths:
-      - 'src/**'
-      - 'pom.xml'
-      - '.github/workflows/**'
-      - 'Dockerfile'
-      - '.dockerignore'
+      - "src/**"
+      - "pom.xml"
+      - ".github/workflows/**"
+      - "Dockerfile"
+      - ".dockerignore"
 
   pull_request:
     branches:
       - main
     paths:
-      - 'src/**'
-      - 'pom.xml'
-      - '.github/workflows/**'
-      - 'Dockerfile'
-      - '.dockerignore'
+      - "src/**"
+      - "pom.xml"
+      - ".github/workflows/**"
+      - "Dockerfile"
+      - ".dockerignore"
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 
 jobs:
   build:
@@ -34,10 +33,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        java: ['17', '21']
+        java: ["17", "21"]
         exclude:
           - os: windows-latest
-            java: '17'
+            java: "17"
 
     steps:
       - name: Checkout repository
@@ -61,8 +60,6 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: warn
 
-
-  
   sonar:
     name: SonarCloud Analysis
     runs-on: ubuntu-latest
@@ -78,7 +75,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
           cache: maven
 
       - name: Build and analyze
@@ -93,7 +90,6 @@ jobs:
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
-  
   docker:
     name: Docker Build & Export
     runs-on: ubuntu-latest
@@ -131,4 +127,35 @@ jobs:
           path: image-${{ steps.vars.outputs.short_sha }}.tar
           retention-days: 7
 
+      
+      - name: Trivy image scan (JSON report)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: eliasschagerl/ci-cd-uebung:${{ steps.vars.outputs.short_sha }}
+          format: json
+          output: trivy-image-report.json
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-image-report
+          path: trivy-image-report.json
+
+      - name: Grype image scan (JSON report)
+        if: always()
+        uses: anchore/scan-action@v7.4.3
+        with:
+          image: eliasschagerl/ci-cd-uebung:${{ steps.vars.outputs.short_sha }}
+          output-format: json
+          output-file: grype-image-report.json
+          severity-cutoff: high
+          fail-build: false
+
+      - name: Upload Grype report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grype-image-report
+          path: grype-image-report.json
 
