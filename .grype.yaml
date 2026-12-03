@@ -1,0 +1,2 @@
+ignore:
+  - vulnerability: CVE-2026-4738   # Base-Image vulnerability, Risiko akzeptiert

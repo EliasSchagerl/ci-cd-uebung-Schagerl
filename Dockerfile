@@ -11,7 +11,7 @@ RUN mvn -B -q dependency:go-offline
 
 # Copy sources and build (incl. unit tests)
 COPY src ./src
-RUN mvn -B package && ls -la target
+RUN mvn -B package dependency:copy-dependencies -DincludeScope=runtime && ls -la target target/dependency
 
 # ---------- Stage 2: Runtime (JRE only) ----------
 FROM eclipse-temurin:21-jre-alpine AS runtime
@@ -20,9 +20,9 @@ WORKDIR /app
 # Run as non-root user
 RUN addgroup -S app && adduser -S app -G app
 
-COPY --from=build /build/target/ci-cd-uebung-1.0.0.jar /app/app.jar
-RUN chown app:app /app/app.jar
+COPY --from=build --chown=app:app /build/target/ci-cd-uebung-1.0.0.jar /app/app.jar
+COPY --from=build --chown=app:app /build/target/dependency/ /app/lib/
 USER app
 
-# Console app without Main-Class in the manifest -> start via classpath + FQCN
-ENTRYPOINT ["java", "-cp", "/app/app.jar", "com.example.cicd.App"]
+# Classpath: eigene JAR + alle Libs
+ENTRYPOINT ["java", "-cp", "/app/app.jar:/app/lib/*", "com.example.cicd.App"]

@@ -36,6 +36,18 @@
       <version>${junit.jupiter.version}</version>
       <scope>test</scope>
     </dependency>
+        <!-- ABSICHTLICH VERWUNDBAR (UE04): Log4Shell u.a. -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+      <version>2.14.1</version>
+    </dependency>
+    <!-- ABSICHTLICH VERWUNDBAR (UE04): Text4Shell -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-text</artifactId>
+      <version>1.9</version>
+    </dependency>
   </dependencies>
 
   <build>
